@@ -222,6 +222,15 @@ def test_josephus():
     assert Permutation.josephus(1, 5, 1).is_Identity
 
 
+def test_josephus_preserves_subclass():
+    class SubPermutation(Permutation):
+        pass
+
+    permutation = SubPermutation.josephus(3, 6, 2)
+    assert type(permutation) is SubPermutation
+    assert permutation.array_form == [2, 5, 3, 1, 4, 0]
+
+
 def test_ranking():
     assert Permutation.unrank_lex(5, 10).rank() == 10
     p = Permutation.unrank_lex(15, 225)
