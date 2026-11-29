@@ -328,6 +328,16 @@ def test_implemented_function_evalf():
     del f._imp_     # XXX: due to caching _imp_ would influence all other tests
 
 
+def test_nested_implemented_function_evalf():
+    from sympy.utilities.lambdify import implemented_function
+    f = implemented_function(Function('f'), lambda x: x + 1)
+    g = implemented_function(Function('g'), lambda x: 2*x)
+    assert f(g(2)).evalf() == 5
+    assert f(x).evalf() == f(x)
+    del f._imp_
+    del g._imp_
+
+
 def test_evaluate_false():
     for no in [0, False]:
         assert Add(3, 2, evaluate=no).is_Add
