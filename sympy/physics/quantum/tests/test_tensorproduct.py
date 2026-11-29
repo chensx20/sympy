@@ -219,8 +219,8 @@ def test_tensor_product_simp_power_recursive():
     assert tensor_product_simp(power + TP(B, C)) == TP(A**2, B**2) + TP(B, C)
     assert tensor_product_simp(Comm(power, TP(B, C))) == Comm(
         TP(A**2, B**2), TP(B, C))
-    assert tensor_product_simp(AntiCommutator(power, TP(B, C))) == AntiCommutator(
-        TP(A**2, B**2), TP(B, C))
+    assert tensor_product_simp(AntiCommutator(power, TP(B, C))) == \
+        AntiCommutator(TP(A**2, B**2), TP(B, C))
 
 
 def test_issue_5923():
