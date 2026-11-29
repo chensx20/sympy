@@ -571,6 +571,9 @@ def _denester(nested, av0, h, max_depth_level):
             av0[0] = None
         else:
             values = list(filter(None, [_sqrt_match(expr) for expr in nested]))
+            if not values:
+                # return the radicand from the previous invocation
+                return sqrt(nested[-1]), [0]*len(nested)
             for v in values:
                 if v[2]:  # Since if b=0, r is not defined
                     if R is not None:
