@@ -3,7 +3,7 @@ from itertools import permutations
 from sympy.core.compatibility import range
 from sympy.core.symbol import Symbol
 from sympy.combinatorics.permutations import (Permutation, _af_parity,
-    _af_rmul, _af_rmuln, Cycle)
+    _af_rmul, _af_rmuln, _af_new, Perm, Cycle)
 from sympy.utilities.pytest import raises
 
 rmul = Permutation.rmul
@@ -353,6 +353,102 @@ def test_args():
     raises(ValueError, lambda: Permutation([4, 5], size=10))  # where are 0-3?
     # but this is ok because cycles imply that only those listed moved
     assert Permutation(4, 5) == Permutation([0, 1, 2, 3, 5, 4])
+
+
+def test_subclass_constructor():
+    class SubPermutation(Permutation):
+        pass
+
+    cases = [
+        ((), {}, []),
+        ((), {'size': 3}, [0, 1, 2]),
+        ((2,), {}, [0, 1, 2]),
+        ((2,), {'size': 5}, [0, 1, 2]),
+        ((0, 2, 1), {}, [2, 0, 1]),
+        ((Cycle(0, 2, 1),), {}, [2, 0, 1]),
+        (([2, 0, 1],), {}, [2, 0, 1]),
+        (([[0, 2, 1]],), {}, [2, 0, 1]),
+        (([],), {'size': 3}, [0, 1, 2]),
+        ((0, 2, 1), {'size': 5}, [2, 0, 1, 3, 4]),
+        ((Cycle(0, 2, 1),), {'size': 5}, [2, 0, 1, 3, 4]),
+        (([2, 0, 1],), {'size': 5}, [2, 0, 1, 3, 4]),
+        (([[0, 2, 1]],), {'size': 5}, [2, 0, 1, 3, 4]),
+        (([2, 0, 1],), {'size': 1}, [2, 0, 1]),
+        (([[0, 2, 1]],), {'size': 1}, [2, 0, 1]),
+    ]
+    for cls in (Permutation, SubPermutation):
+        for args, kwargs, expected in cases:
+            p = cls(*args, **kwargs)
+            assert type(p) is cls
+            assert p.array_form == expected
+            assert p.size == len(expected)
+
+        raises(ValueError, lambda: cls([1]))
+        raises(ValueError, lambda: cls([1, 1, 0]))
+        raises(ValueError, lambda: cls([4, 5], size=10))
+        raises(ValueError, lambda: cls([[1, 2], 0]))
+        raises(ValueError, lambda: cls([1, 2], [0]))
+        raises(ValueError, lambda: cls(Cycle()))
+        raises(ValueError, lambda: cls(0, -1))
+
+
+def test_subclass_conversion():
+    class SubPermutation(Permutation):
+        pass
+
+    class SiblingPermutation(Permutation):
+        pass
+
+    class ChildPermutation(SubPermutation):
+        pass
+
+    classes = (Permutation, SubPermutation, SiblingPermutation, ChildPermutation)
+    for source_cls in classes:
+        original = source_cls([2, 0, 1])
+        for cls in classes:
+            for kwargs in ({}, {'size': 3}):
+                p = cls(original, **kwargs)
+                if isinstance(original, cls):
+                    assert p is original
+                else:
+                    assert type(p) is cls
+                    assert p is not original
+                    assert p._array_form is not original._array_form
+                assert p.array_form == [2, 0, 1]
+                assert p.size == 3
+
+            for size, expected in ((5, [2, 0, 1, 3, 4]),
+                                   (1, [2, 0, 1]), (0, [2, 0, 1])):
+                p = cls(original, size=size)
+                assert type(p) is cls
+                assert p is not original
+                assert p._array_form is not original._array_form
+                assert p.array_form == expected
+                assert p.size == len(expected)
+                assert type(original) is source_cls
+                assert original.array_form == [2, 0, 1]
+                assert original.size == 3
+
+
+def test_subclass_af_new():
+    class SubPermutation(Permutation):
+        pass
+
+    class ChildPermutation(SubPermutation):
+        pass
+
+    assert Perm is Permutation
+    for allocator, cls in ((Permutation._af_new, Permutation),
+                           (Perm._af_new, Permutation),
+                           (_af_new, Permutation),
+                           (SubPermutation._af_new, SubPermutation),
+                           (ChildPermutation._af_new, ChildPermutation)):
+        for array in ([], [2, 0, 1], [7]):
+            p = allocator(array)
+            assert type(p) is cls
+            assert p._array_form is array
+            assert p.array_form == array
+            assert p.size == len(array)
 
 
 def test_Cycle():
