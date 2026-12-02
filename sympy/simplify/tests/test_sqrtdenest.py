@@ -28,6 +28,10 @@ def test_sqrtdenest_complex_radicand():
     assert sqrtdenest(sqrt(1 + S.ImaginaryUnit)) == \
         sqrt(1 + S.ImaginaryUnit)
     assert _sqrt_match(1 + S.ImaginaryUnit) == []
+    assert sqrtdenest(sqrt(1 + S.ImaginaryUnit*sqrt(2))) == \
+        sqrt(1 + S.ImaginaryUnit*sqrt(2))
+    assert _sqrt_match(1 + S.ImaginaryUnit*sqrt(2)) == \
+        [1, S.ImaginaryUnit, 2]
 
     nested = sqrt(1 + sqrt(1 + S.ImaginaryUnit))
     assert sqrtdenest(nested) == nested
