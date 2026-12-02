@@ -128,10 +128,21 @@ def test_polylog_expansion():
     assert polylog(s, 1) == zeta(s)
     assert polylog(s, -1) == -dirichlet_eta(s)
 
-    assert myexpand(polylog(1, z), -log(1 + exp_polar(-I*pi)*z))
+    assert myexpand(polylog(1, z), -log(1 - z))
+    polar_z = exp_polar(I*pi/3)/2
+    assert expand_func(polylog(1, polar_z)) == -log(1 + exp_polar(-I*pi)*polar_z)
     assert myexpand(polylog(0, z), z/(1 - z))
     assert myexpand(polylog(-1, z), z**2/(1 - z)**2 + z/(1 - z))
     assert myexpand(polylog(-5, z), None)
+
+
+def test_polylog_order_two():
+    from sympy import log
+    assert polylog(2, S.Half) == pi**2/12 - log(2)**2/2
+    assert expand_func(polylog(2, S.Half, evaluate=False)) == \
+        pi**2/12 - log(2)**2/2
+    assert polylog(2, z).diff(z) == polylog(1, z)/z
+    assert tn(polylog(2, 2), pi**2/4 - I*pi*log(2))
 
 
 def test_lerchphi_expansion():
