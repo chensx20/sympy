@@ -822,6 +822,18 @@ class Pow(Expr):
             return Mul(*expr)
         return self.func(b, e)
 
+    def _eval_expand_tensorproduct(self, **hints):
+        if not (self.exp.is_Integer and self.exp.is_positive):
+            return self
+
+        from sympy.physics.quantum.tensorproduct import TensorProduct
+        base = self.base
+        coeff, base = base.as_coeff_Mul()
+        if not isinstance(base, TensorProduct):
+            return self
+        return coeff**self.exp * TensorProduct(*[
+            arg**self.exp for arg in base.args])
+
     def _eval_expand_power_base(self, **hints):
         """(a*b)**n -> a**n * b**n"""
         force = hints.get('force', False)

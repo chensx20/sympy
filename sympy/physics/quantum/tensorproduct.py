@@ -129,6 +129,12 @@ class TensorProduct(Expr):
             tp = Expr.__new__(cls, *new_args)
             return c_part * tp
 
+    def __pow__(self, exp):
+        exp = sympify(exp)
+        if exp.is_Integer and exp.is_positive:
+            return TensorProduct(*[arg**exp for arg in self.args])
+        return Expr.__pow__(self, exp)
+
     @classmethod
     def flatten(cls, args):
         # TODO: disallow nested TensorProducts.
@@ -382,9 +388,16 @@ def tensor_product_simp(e, **hints):
     if isinstance(e, Add):
         return Add(*[tensor_product_simp(arg) for arg in e.args])
     elif isinstance(e, Pow):
-        return tensor_product_simp(e.base) ** e.exp
+        base = tensor_product_simp(e.base)
+        if e.exp.is_Integer and e.exp.is_positive:
+            coeff, base = base.as_coeff_Mul()
+            if isinstance(base, TensorProduct):
+                return coeff**e.exp * TensorProduct(*[
+                    arg**e.exp for arg in base.args])
+        return base**e.exp
     elif isinstance(e, Mul):
-        return tensor_product_simp_Mul(e)
+        return tensor_product_simp_Mul(Mul(*[
+            tensor_product_simp(arg) for arg in e.args]))
     elif isinstance(e, Commutator):
         return Commutator(*[tensor_product_simp(arg) for arg in e.args])
     elif isinstance(e, AntiCommutator):

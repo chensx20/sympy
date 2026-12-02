@@ -1,4 +1,4 @@
-from sympy import I, symbols, Matrix
+from sympy import I, S, symbols, Matrix, Pow, expand
 
 from sympy.physics.quantum.commutator import Commutator as Comm
 from sympy.physics.quantum.tensorproduct import TensorProduct
@@ -47,6 +47,33 @@ def test_tensor_product_commutator():
 
 def test_tensor_product_simp():
     assert tensor_product_simp(TP(A, B)*TP(B, C)) == TP(A*B, B*C)
+
+
+def test_tensor_product_power():
+    assert TP(A, B)**2 == TP(A**2, B**2)
+    assert tensor_product_simp(Pow(TP(A, B), 2, evaluate=False)) == \
+        TP(A**2, B**2)
+    assert expand(Pow(TP(A, B), 2, evaluate=False), tensorproduct=True) == \
+        TP(A**2, B**2)
+
+
+def test_tensor_product_power_scalar_and_additive_behavior():
+    assert tensor_product_simp(TP(2*A, B)**2) == 4*TP(A**2, B**2)
+    assert expand(Pow(TP(2*A, B), 2, evaluate=False),
+                  tensorproduct=True) == 4*TP(A**2, B**2)
+    assert expand(TP(A + B, C), tensorproduct=True) == \
+        TP(A, C) + TP(B, C)
+
+
+def test_tensor_product_power_unsupported_exponents():
+    n = symbols('n')
+    tp = TP(A, B)
+    assert tensor_product_simp(Pow(tp, S.Half, evaluate=False)) == \
+        Pow(tp, S.Half, evaluate=False)
+    assert tensor_product_simp(Pow(tp, 2.0, evaluate=False)) == \
+        Pow(tp, 2.0, evaluate=False)
+    assert tensor_product_simp(Pow(tp, n, evaluate=False)) == \
+        Pow(tp, n, evaluate=False)
 
 
 def test_issue_5923():
