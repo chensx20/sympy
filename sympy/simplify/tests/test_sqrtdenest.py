@@ -1,5 +1,5 @@
 from sympy import sqrt, root, S, Symbol, sqrtdenest, Integral, cos
-from sympy.simplify.sqrtdenest import _subsets as subsets
+from sympy.simplify.sqrtdenest import _sqrt_match, _subsets as subsets
 from sympy.utilities.pytest import slow
 
 r2, r3, r5, r6, r7, r10, r15, r29 = [sqrt(x) for x in [2, 3, 5, 6, 7, 10,
@@ -18,6 +18,13 @@ def test_sqrtdenest():
         sqrt(3 + 2*r3): 3**(S(3)/4)*(r6/2 + 3*r2/2)/3}
     for i in d:
         assert sqrtdenest(i) == d[i]
+
+
+def test_sqrtdenest_complex_radicand():
+    expr = (3 - sqrt(2)*sqrt(4 + 3*S.ImaginaryUnit) +
+        3*S.ImaginaryUnit)/2
+    assert sqrtdenest(expr) == expr
+    assert _sqrt_match(4 + 3*S.ImaginaryUnit) == []
 
 
 def test_sqrtdenest2():
