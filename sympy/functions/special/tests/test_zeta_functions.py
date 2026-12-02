@@ -123,15 +123,37 @@ def myexpand(func, target):
 
 
 def test_polylog_expansion():
-    from sympy import log
+    from sympy import log, im
     assert polylog(s, 0) == 0
     assert polylog(s, 1) == zeta(s)
     assert polylog(s, -1) == -dirichlet_eta(s)
 
-    assert myexpand(polylog(1, z), -log(1 + exp_polar(-I*pi)*z))
+    assert myexpand(polylog(1, z), -log(1 - z))
+    assert expand_func(polylog(1, z)) == -log(1 - z)
+    assert expand_func(polylog(1, polar_lift(z))) == \
+        -log(1 + exp_polar(-I*pi)*polar_lift(z))
     assert myexpand(polylog(0, z), z/(1 - z))
     assert myexpand(polylog(-1, z), z**2/(1 - z)**2 + z/(1 - z))
     assert myexpand(polylog(-5, z), None)
+
+    assert polylog(2, S.Half) == pi**2/12 - log(2)**2/2
+    assert expand_func(polylog(2, S.Half)) == pi**2/12 - log(2)**2/2
+    assert polylog(Float(2), S.Half).func == polylog
+    assert polylog(2, Float(0.5)).func == polylog
+
+    assert expand_func(polylog(2, z).diff(z)) == -log(1 - z)/z
+    assert expand_func(polylog(1, z)).diff(z) == 1/(1 - z)
+
+    at_cut = polylog(1, S(2)).evalf()
+    log_at_cut = (-log(1 - S(2))).evalf()
+    assert abs(im(at_cut) + pi.evalf()) < 1e-15
+    assert abs(im(log_at_cut) + pi.evalf()) < 1e-15
+    for value in (S(2) + I/S(1000), S(2) - I/S(1000)):
+        polylog_value = polylog(1, value).evalf(30)
+        log_value = (-log(1 - value)).evalf(30)
+        assert abs(polylog_value - log_value) < 1e-25
+    assert im(polylog(1, S(2) + I/S(1000)).evalf()) > 0
+    assert im(polylog(1, S(2) - I/S(1000)).evalf()) < 0
 
 
 def test_lerchphi_expansion():
