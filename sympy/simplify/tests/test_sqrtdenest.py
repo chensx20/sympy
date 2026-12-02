@@ -25,6 +25,16 @@ def test_sqrtdenest_complex_radicand():
         3*S.ImaginaryUnit)/2
     assert sqrtdenest(expr) == expr
     assert _sqrt_match(4 + 3*S.ImaginaryUnit) == []
+    assert sqrtdenest(sqrt(1 + S.ImaginaryUnit)) == \
+        sqrt(1 + S.ImaginaryUnit)
+    assert _sqrt_match(1 + S.ImaginaryUnit) == []
+
+    nested = sqrt(1 + sqrt(1 + S.ImaginaryUnit))
+    assert sqrtdenest(nested) == nested
+
+    assert _sqrt_match(1 + sqrt(2)) == [1, 1, 2]
+    assert _sqrt_match(3) == [3, 0, 0]
+    assert _sqrt_match(Symbol('x')) == []
 
 
 def test_sqrtdenest2():
