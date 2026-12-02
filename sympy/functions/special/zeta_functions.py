@@ -277,6 +277,8 @@ class polylog(Function):
             return -dirichlet_eta(s)
         elif z == 0:
             return 0
+        elif s is S(2) and z is S.Half:
+            return pi**2/12 - log(2)**2/2
 
     def fdiff(self, argindex=1):
         s, z = self.args
@@ -291,7 +293,9 @@ class polylog(Function):
         from sympy import log, expand_mul, Dummy, exp_polar, I
         s, z = self.args
         if s == 1:
-            return -log(1 + exp_polar(-I*pi)*z)
+            if z.is_polar:
+                return -log(1 + exp_polar(-I*pi)*z)
+            return -log(1 - z)
         if s.is_Integer and s <= 0:
             u = Dummy('u')
             start = u/(1 - u)
