@@ -143,6 +143,10 @@ class TensorProduct(Expr):
     def _eval_adjoint(self):
         return TensorProduct(*[Dagger(i) for i in self.args])
 
+    def _eval_power(self, exp):
+        if exp.is_Integer:
+            return TensorProduct(*[arg**exp for arg in self.args])
+
     def _eval_rewrite(self, pattern, rule, **hints):
         sargs = self.args
         terms = [t._eval_rewrite(pattern, rule, **hints) for t in sargs]
@@ -242,7 +246,6 @@ class TensorProduct(Expr):
         """Distribute TensorProducts across addition."""
         args = self.args
         add_args = []
-        stop = False
         for i in range(len(args)):
             if isinstance(args[i], Add):
                 for aa in args[i].args:
@@ -382,6 +385,9 @@ def tensor_product_simp(e, **hints):
     if isinstance(e, Add):
         return Add(*[tensor_product_simp(arg) for arg in e.args])
     elif isinstance(e, Pow):
+        if isinstance(e.base, TensorProduct) and e.exp.is_Integer:
+            return tensor_product_simp(TensorProduct(
+                *[arg**e.exp for arg in e.base.args]))
         return tensor_product_simp(e.base) ** e.exp
     elif isinstance(e, Mul):
         return tensor_product_simp_Mul(e)

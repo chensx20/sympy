@@ -1,4 +1,4 @@
-from sympy import I, symbols, Matrix
+from sympy import I, symbols, Matrix, Pow
 
 from sympy.physics.quantum.commutator import Commutator as Comm
 from sympy.physics.quantum.tensorproduct import TensorProduct
@@ -9,6 +9,7 @@ from sympy.physics.quantum.qubit import Qubit, QubitBra
 from sympy.physics.quantum.operator import OuterProduct
 from sympy.physics.quantum.density import Density
 from sympy.core.trace import Tr
+from sympy.physics.quantum.pauli import SigmaX, SigmaY, SigmaZ
 
 A, B, C = symbols('A,B,C', commutative=False)
 x = symbols('x')
@@ -47,6 +48,40 @@ def test_tensor_product_commutator():
 
 def test_tensor_product_simp():
     assert tensor_product_simp(TP(A, B)*TP(B, C)) == TP(A*B, B*C)
+
+
+def test_tensor_product_integer_power():
+    expr = TP(A, B)**2
+    expected = TP(A**2, B**2)
+    assert expr == expected
+    assert tensor_product_simp(expr) == expected
+    assert expr.expand(tensorproduct=True) == expected
+
+
+def test_tensor_product_power_substitution():
+    expr = TP(A, B)**2
+    expected = TP(C**2, B**2)
+    assert expr.subs(A, C) == expected
+    assert tensor_product_simp(expr.subs(A, C)) == expected
+    assert expr.subs(A, C).expand(tensorproduct=True) == expected
+
+
+def test_tensor_product_forced_unevaluated_power():
+    expr = Pow(TP(A, B), 2, evaluate=False)
+    expected = TP(A**2, B**2)
+    assert tensor_product_simp(expr) == expected
+    assert expr.expand(tensorproduct=True) == expected
+    assert tensor_product_simp(expr.subs(A, C)) == TP(C**2, B**2)
+    assert expr.subs(A, C).expand(tensorproduct=True) == TP(C**2, B**2)
+
+
+def test_tensor_product_pauli_power():
+    sx, sy, sz = SigmaX(), SigmaY(), SigmaZ()
+    expr = TP(sx, sy, sz)**2
+    expected = TP(1, 1, 1)
+    assert expr == expected
+    assert tensor_product_simp(expr) == expected
+    assert expr.expand(tensorproduct=True) == expected
 
 
 def test_issue_5923():
