@@ -8,6 +8,7 @@ from sympy.physics.quantum.dagger import Dagger
 from sympy.physics.quantum.qubit import Qubit, QubitBra
 from sympy.physics.quantum.operator import OuterProduct
 from sympy.physics.quantum.density import Density
+from sympy.physics.paulialgebra import Pauli
 from sympy.core.trace import Tr
 
 A, B, C = symbols('A,B,C', commutative=False)
@@ -47,6 +48,19 @@ def test_tensor_product_commutator():
 
 def test_tensor_product_simp():
     assert tensor_product_simp(TP(A, B)*TP(B, C)) == TP(A*B, B*C)
+
+
+def test_tensor_product_integer_power():
+    assert TP(1, 1)**2 == TP(1, 1)
+    assert (TP(1, 1)**2).expand(tensorproduct=True) == TP(1, 1)
+    assert tensor_product_simp(TP(1, 1)**2) == TP(1, 1)
+
+    pauli_product = TP(1, Pauli(3))
+    assert pauli_product**2 == TP(1, 1)
+    assert (pauli_product**2).expand(tensorproduct=True) == TP(1, 1)
+    assert tensor_product_simp(pauli_product**2) == TP(1, 1)
+
+    assert (TP(A, B)**2).subs({A: 1, B: Pauli(3)}) == TP(1, 1)
 
 
 def test_issue_5923():

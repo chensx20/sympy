@@ -238,6 +238,10 @@ class TensorProduct(Expr):
     def doit(self, **hints):
         return TensorProduct(*[item.doit(**hints) for item in self.args])
 
+    def _eval_power(self, exponent):
+        if exponent.is_Integer and exponent.is_positive:
+            return TensorProduct(*(arg**exponent for arg in self.args))
+
     def _eval_expand_tensorproduct(self, **hints):
         """Distribute TensorProducts across addition."""
         args = self.args
