@@ -268,6 +268,8 @@ def test_pretty_unicode_str():
 def test_upretty_greek():
     assert upretty( oo ) == '∞'
     assert upretty( Symbol('alpha^+_1') ) == 'α⁺₁'
+    assert upretty(Symbol('ω0')) == 'ω₀'
+    assert upretty(Symbol('ω11')) == 'ω₁₁'
     assert upretty( Symbol('beta') ) == 'β'
     assert upretty(Symbol('lambda')) == 'λ'
 
