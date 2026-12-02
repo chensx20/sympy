@@ -268,6 +268,12 @@ def test_pretty_unicode_str():
 def test_upretty_greek():
     assert upretty( oo ) == '∞'
     assert upretty( Symbol('alpha^+_1') ) == 'α⁺₁'
+    assert upretty(Symbol('ω0')) == 'ω₀'
+    assert upretty(Symbol('ω11')) == 'ω₁₁'
+    omega0 = Symbol('ω0')
+    row = Matrix([[-Symbol('t0')*omega0, -Symbol('t1')*omega0,
+                   -Symbol('t2')*omega0]])
+    assert upretty(row) == '[-t₀⋅ω₀  -t₁⋅ω₀  -t₂⋅ω₀]'
     assert upretty( Symbol('beta') ) == 'β'
     assert upretty(Symbol('lambda')) == 'λ'
 
